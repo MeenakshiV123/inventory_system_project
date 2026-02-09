@@ -1,26 +1,21 @@
-from database import get_connection
+from database import Database
 
-def add_product(name, category, stock, reorder_level, price):
-    conn = get_connection()
-    cur = conn.cursor()
+class Product:
+    def __init__(self):
+        self.db = Database()
 
-    query = """
-        INSERT INTO products (name, category, stock, reorder_level, price)
-        VALUES (%s, %s, %s, %s, %s)
-    """
-    cur.execute(query, (name, category, stock, reorder_level, price))
+    def add_product(self, name, category, stock, reorder_level, price):
+        self.db.execute(
+            """
+            INSERT INTO products (name, category, stock, reorder_level, price)
+            VALUES (%s, %s, %s, %s, %s)
+            """,
+            (name, category, stock, reorder_level, price)
+        )
 
-    conn.commit()
-    conn.close()
-    print("✅ Product added successfully")
+    def view_products(self):
+        cur = self.db.execute("SELECT * FROM products")
+        return cur.fetchall()
 
-def view_products():
-    conn = get_connection()
-    cur = conn.cursor()
 
-    cur.execute("SELECT * FROM products")
-    for row in cur.fetchall():
-        print(row)
-
-    conn.close()
 
